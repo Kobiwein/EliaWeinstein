@@ -135,16 +135,16 @@
                     <input type="text" id="name" name="name" required>
                 </div>
                 <div class="form-group">
-    <label for="phone">טלפון</label>
-    <input 
-        type="tel" 
-        id="phone" 
-        name="phone" 
-        required 
-        placeholder="05X-XXXXXXX"
-        pattern="[0-9\-]{9,12}" 
-        title="נא להזין מספר טלפון תקין (ספרות ומקפים בלבד, בין 9 ל-12 תווים)">
-</div>
+                    <label for="phone">טלפון</label>
+                    <input 
+                        type="tel" 
+                        id="phone" 
+                        name="phone" 
+                        required 
+                        placeholder="05X-XXXXXXX"
+                        pattern="[0-9\-]{9,12}" 
+                        title="נא להזין מספר טלפון תקין (ספרות ומקפים בלבד, בין 9 ל-12 תווים)">
+                </div>
                 <div class="form-group">
                     <label for="email">אימייל</label>
                     <input type="email" id="email" name="email" required>
@@ -158,12 +158,24 @@
                         <option value="2+">שנתיים ועד לפני גן עירייה</option>
                     </select>
                 </div>
+
+                <div class="form-group" style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px;">
+                    <input type="checkbox" id="marketing-approval" name="marketing-approval" style="width: auto; margin-top: 6px;">
+                    <label for="marketing-approval" style="font-size: 14px; font-weight: normal; line-height: 1.4;">
+                        אני מאשר/ת קבלת עדכונים, תכנים שיווקיים והצעות לסדנאות נוספות בדוא"ל וב-SMS.
+                    </label>
+                </div>
+
                 <button type="submit" class="submit-button" id="submit-btn">שלח/י הרשמה</button>
             </form>
             <div class="success-message" id="success-message">
                 <h3>תודה שנרשמת! 🎉</h3>
                 <p>ניצור איתך קשר בהקדם עם כל הפרטים על הסדנה.</p>
             </div>
+
+            <p style="font-size: 12px; color: #888; text-align: center; margin-top: 30px;">
+                האתר נגיש לפי תקנות הנגישות. לפניות בנושא נגישות ניתן לפנות במייל לכתובת המופיעה בטופס.
+            </p>
         </div>
     </section>
 
@@ -171,20 +183,32 @@
         const form = document.getElementById('registration-form');
         const btn = document.getElementById('submit-btn');
         const successMsg = document.getElementById('success-message');
-        const scriptURL = "https://script.google.com/macros/s/AKfycbxhPS7e41tzjqIiGKMHGCg2uARcP1nSLUlLDkYqiGJZl-rmEpXk4vTKo1maqfRGREtsEQ/exec";
+        const scriptURL = "https://script.google.com/macros/s/AKfycbz2N8jZXh8xaB0D9q6LlJy6LEpn3vvs2k4ydCbkF9_9QfcyM6V58ybTY0fhNTpiwde9Wg/exec";
 
         form.addEventListener('submit', e => {
             e.preventDefault();
             
+            // בדיקת טלפון וניקוי מקפים
+            const phoneInput = document.getElementById('phone').value;
+            const phoneRegex = /^[0-9\-]{9,12}$/;
+            if (!phoneRegex.test(phoneInput)) {
+                alert("נא להזין מספר טלפון תקין.");
+                return;
+            }
+            const cleanPhone = phoneInput.replace(/-/g, "");
+
             btn.disabled = true;
             btn.innerText = "שולח נתונים...";
 
-            // יצירת אובייקט נתונים לשליחה בפורמט URLSearchParams (הכי בטוח לגוגל שיטס)
             const formData = new URLSearchParams();
             formData.append("name", document.getElementById('name').value);
-            formData.append("phone", document.getElementById('phone').value);
+            formData.append("phone", cleanPhone);
             formData.append("email", document.getElementById('email').value);
             formData.append("age-group", document.getElementById('age-group').value);
+            
+            // שליחת סטטוס אישור שיווקי
+            const marketing = document.getElementById('marketing-approval').checked ? "כן" : "לא";
+            formData.append("marketing", marketing);
 
             fetch(scriptURL, {
                 method: "POST",
@@ -195,7 +219,6 @@
                 }
             })
             .then(() => {
-                // הצגת הודעת הצלחה
                 form.style.display = 'none';
                 successMsg.style.display = 'block';
             })
